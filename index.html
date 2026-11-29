@@ -921,7 +921,7 @@ function applyQuality() {
 const allScenes = [];
 const resizeHooks = [];
 function resize() {
-  const w = innerWidth, h = innerHeight;
+  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
   renderer.setSize(w, h, false); composer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   resizeHooks.forEach(f => f(w, h));
@@ -7071,6 +7071,7 @@ function updateGameCamera(dt) {
     if (game.mode === 'countdown') d = lerp(maxD, d, clamp(game.cdT / 90, 0, 1));
     c.x = lerp(c.x, cx, kf(0.08, dt)); c.y = lerp(c.y, cy, kf(0.08, dt)); c.d = lerp(c.d, d, kf(0.06, dt));
   }
+  if (!Number.isFinite(c.x + c.y + c.d)) { c.x = 0; c.y = 2; c.d = S.cam.max; }
   game.punchAmt *= Math.pow(0.9, dt); game.shakeAmt *= Math.pow(0.86, dt);
   const pd = c.d * (1 - game.punchAmt * 0.14), px = lerp(c.x, game.punchX, game.punchAmt * 0.25), py = lerp(c.y, game.punchY, game.punchAmt * 0.25);
   const s = game.shakeAmt * 0.5, sx = (Math.random() - 0.5) * s, sy = (Math.random() - 0.5) * s;
@@ -7780,6 +7781,7 @@ function updateShowroom(dt) {
   if (selMode) { const d = H * 2.3 + 2.4; tx = 0.6; ty = H * 0.62 + 0.4; tz = d; lx = 0; ly = H * 0.52; }
   else { tx = Math.sin(show.t * 0.004) * 1.2; ty = 2.3; tz = camera.aspect < 1 ? 26 : (mob ? 22 : 17) * Math.max(1, 1.85 / camera.aspect); lx = 0; ly = 1.25; }
   c.x = lerp(c.x, tx, kf(0.06, dt)); c.y = lerp(c.y, ty, kf(0.06, dt)); c.z = lerp(c.z, tz, kf(0.06, dt)); c.lx = lerp(c.lx, lx, kf(0.08, dt)); c.ly = lerp(c.ly, ly, kf(0.08, dt));
+  if (!Number.isFinite(c.x + c.y + c.z + c.lx + c.ly)) Object.assign(c, { x: tx, y: ty, z: Number.isFinite(tz) ? tz : 21, lx, ly });
   camera.position.set(c.x, c.y, c.z); camera.lookAt(c.lx, c.ly, 0);
   if (sc === 'title') subjectAt(mob ? 0.5 : 0.58, mob ? 0.34 : 0.42);
   else if (sc === 'select') subjectAt(mob ? 0.5 : 0.3, mob ? 0.25 : 0.46);
