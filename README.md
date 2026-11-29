@@ -1,8 +1,12 @@
-# Power Clash
+﻿# Power Clash
 
 A 2.5D platform fighter for up to four players, playable in the browser. Thirteen fighters, nine arenas, a tournament mode and a training room.
 
 **Play:** open the GitHub Pages link for this repository. It needs an internet connection the first time, because the 3D engine (three.js) and fonts load from a CDN.
+
+## Online play
+
+Tap **Play online** on the title screen. One player hosts a room and shares the 5-letter code (or the invite link); friends join with it, up to 4 players. The host's browser runs the match. Connecting uses the free public PeerJS server, then the browsers talk directly over WebRTC. Some school or work networks block that.
 
 ## Controls
 
