@@ -2357,16 +2357,19 @@ function applyPose(rig, pose, k) {
 const PAX = ['x', 'y', 'z'];
 function applyPoseSpring(rig, pose, k, dt) {
   const j = rig.j, n = PK.length, pv = rig._pv || (rig._pv = new Float32Array(n * 3 + 1));
+  if (!(k > 0)) k = 0.3;
   const w = Math.min(2.4, 2.1 * -Math.log(1 - Math.min(0.95, k))), z = 0.78;
+  // implicit (backward) Euler: stable for any stiffness and step, so fast moves can never blow up
+  const step = (cur, tgt, vi, h) => { const v = (pv[vi] + h * w * w * (tgt - cur)) / (1 + h * 2 * z * w + h * h * w * w); pv[vi] = v; return cur + h * v; };
   let left = Math.min(dt, 4);
   while (left > 1e-4) {
     const h = Math.min(0.5, left); left -= h;
     for (let i = 0; i < n; i++) {
       const key = PK[i], r = j[PJ[key]].rotation, v = pose[key] || ZERO3, o = i * 3;
-      for (let c = 0; c < 3; c++) { const a = PAX[c], cur = r[a]; pv[o + c] += (w * w * (v[c] - cur) - 2 * z * w * pv[o + c]) * h; r[a] = cur + pv[o + c] * h; }
+      for (let c = 0; c < 3; c++) { const a = PAX[c], t = v[c] || 0; let x = step(r[a], t, o + c, h); if (!Number.isFinite(x)) { x = t; pv[o + c] = 0; } r[a] = x; }
     }
     const ty = rig.hipY + (pose.py || 0) * rig.H, p = j.pelvis.position;
-    pv[n * 3] += (w * w * (ty - p.y) - 2 * z * w * pv[n * 3]) * h; p.y += pv[n * 3] * h;
+    let y = step(p.y, ty, n * 3, h); if (!Number.isFinite(y)) { y = ty; pv[n * 3] = 0; } p.y = y;
   }
 }
 function flattenFeet(rig, grounded, k) {
