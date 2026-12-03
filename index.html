@@ -6964,6 +6964,9 @@ class AI {
         tap('dodge'); o[dirKey(-s)] = Math.random() < 0.5; return;
       }
       if (dy > 1.4 && adx < 1.6) { if (Math.random() < 0.5) { o.up = true; tap('attack'); } else { tap('jump'); } return; }
+      // dash strike: running at a rival on the same level, lunge in with the dash attack
+      if (F.state === 'run' && Math.abs(F.vx) > F.c.walk && F.facing === s && adx > Math.max(reach * 1.1, 1.7) && adx < 4.6 * F.sc && Math.abs(dy) < 0.9
+        && T.state !== 'shield' && game.stage.groundAt(T.x, T.y + 0.2) != null && Math.random() < L.aggro * 0.62) { o[dirKey(s)] = true; tap('attack'); this.cool = 8; return; }
       if (adx > 3 && adx < 11 && Math.abs(dy) < 2 && Math.random() < L.special * (PROJ_CHARS[F.id] || 0.5)) {
         if (F.weapon && F.weapon.kind === 'blaster') { if (F.facing !== s) { o[dirKey(s)] = true; return; } tap('attack'); return; }
         if (F.facing !== s) { o[dirKey(s)] = true; this.cool = 2; return; }
