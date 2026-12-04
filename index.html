@@ -4127,26 +4127,91 @@ function cameraProp(F) {
   const bulb = new THREE.Mesh(G.box(0.08, 0.05, 0.04, 0.01), glowMat(0xffffff, 1.2)); bulb.position.set(0.07, 0.11, 0.03); g.add(bulb);
   g.position.set(0, -0.08, 0.08); F.rig.j.haR.add(g); return { g, bulb };
 }
-function appleCarMesh(col) {
+const APPLE_CARS = new Set();      // every car in a scene, so none can ever be left behind
+function appleCarMesh(appleCol) {
   const g = new THREE.Group();
-  const paint = toon(col), dark = toon(0x16161c), chrome = toon(0xd8dce6), glass = toon(0x2a3a52, { emissive: 0x0a1424, emissiveIntensity: 0.4 });
+  const paint = toon(0x111116), trim = toon(0x2a2a32), chrome = toon(0xd8dce6), glass = toon(0x1a2232, { emissive: 0x0a1020, emissiveIntensity: 0.4 }), dark = toon(0x0a0a0c);
   const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; };
-  add(G.box(3.4, 0.62, 1.7, 0.22), paint, 0, 0.62, 0);                 // body
-  add(G.box(1.7, 0.55, 1.5, 0.22), paint, -0.25, 1.15, 0);             // cabin
-  add(G.box(1.5, 0.42, 1.52, 0.12), glass, -0.25, 1.17, 0);            // windows
-  add(G.box(0.12, 0.42, 1.0, 0.04), chrome, 1.72, 0.55, 0);            // grille
-  add(G.box(3.5, 0.08, 1.72, 0.03), chrome, 0, 0.36, 0);               // chrome strip
-  add(G.box(0.25, 0.1, 1.8, 0.04), dark, -1.7, 1.0, 0);                // spoiler
-  for (const z of [-0.6, 0.6]) add(G.box(0.08, 0.12, 0.3, 0.03), glowMat(0xfff2c0, 3), 1.72, 0.72, z);   // headlights
-  for (const z of [-0.6, 0.6]) add(G.box(0.06, 0.1, 0.28, 0.03), glowMat(0xff2a2a, 2.5), -1.72, 0.72, z); // tail lights
+  add(G.box(3.6, 0.62, 1.75, 0.24), paint, 0, 0.62, 0);                // body
+  add(G.box(1.8, 0.52, 1.55, 0.24), paint, -0.25, 1.14, 0);            // cabin
+  add(G.box(1.62, 0.4, 1.57, 0.12), glass, -0.25, 1.16, 0);            // tinted windows
+  add(G.box(3.66, 0.07, 1.77, 0.03), chrome, 0, 0.38, 0);              // chrome strip
+  add(G.box(0.12, 0.4, 1.0, 0.04), chrome, 1.82, 0.56, 0);             // grille
+  add(G.box(0.3, 0.1, 1.85, 0.04), trim, -1.8, 1.02, 0);               // spoiler
+  for (const z of [-0.62, 0.62]) add(G.box(0.08, 0.12, 0.32, 0.03), glowMat(0xfff2c0, 3.2), 1.82, 0.74, z);   // headlights
+  for (const z of [-0.62, 0.62]) add(G.box(0.06, 0.1, 0.3, 0.03), glowMat(0xff2a2a, 2.6), -1.82, 0.74, z);    // tail lights
   const wheels = [];
-  for (const x of [-1.15, 1.15]) for (const z of [-0.82, 0.82]) { const w = add(G.cyl(0.36, 0.36, 0.26, 18), dark, x, 0.36, z, Math.PI / 2); add(G.cyl(0.2, 0.2, 0.27, 12), chrome, x, 0.36, z, Math.PI / 2); wheels.push(w); }
-  // Apple's head poking out of the sunroof, shades on
-  add(G.sph(0.32, 18, 14), toon(col), -0.3, 1.7, 0);
-  add(G.box(0.5, 0.1, 0.06, 0.03), dark, -0.05, 1.75, 0.2, 0, -0.5, 0);
+  for (const x of [-1.2, 1.2]) for (const z of [-0.84, 0.84]) { const w = add(G.cyl(0.38, 0.38, 0.27, 20), dark, x, 0.38, z, Math.PI / 2); add(G.cyl(0.22, 0.22, 0.28, 12), chrome, x, 0.38, z, Math.PI / 2); wheels.push(w); }
+  // Apple on the roof: the apple, its stem and leaf, and his shades
+  const ap = toon(appleCol), y0 = 1.95;
+  add(G.sph(0.5, 22, 16), ap, -0.25, y0, 0, 0, 0, 0).scale.set(1.0, 0.92, 1.0);
+  add(G.cyl(0.035, 0.03, 0.22, 8), toon(0x5a3a1e), -0.25, y0 + 0.52, 0, 0, 0, -0.2);
+  add(G.sph(0.12, 12, 8), toon(0x3ab84a), -0.12, y0 + 0.55, 0, 0, 0, -0.5).scale.set(1.3, 0.3, 0.7);
+  add(G.box(0.12, 0.13, 0.62, 0.04), dark, 0.2, y0 + 0.08, 0);         // sunglasses facing the way he drives
   g.userData.wheels = wheels;
+  APPLE_CARS.add(g);
   return g;
 }
+function removeCar(car) { if (!car) return; if (car.parent) car.parent.remove(car); APPLE_CARS.delete(car); }
+
+// ---------- Road Trip: a highway everyone is pulled onto ----------
+// Built once at boot. Three overhead sign bridges are the only way off the road.
+const ROAD_GANTRIES = [-9, 0, 9];
+function buildRoad() {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xff9a5a); scene.fog = new THREE.Fog(0xffb07a, 70, 300);
+  scene.add(skyDome(0x3a2a7a, 0xff8a4a, 0xffd0a0));
+  const sun = glowSprite(0xffd27a, 70, 2.2); sun.position.set(-50, 22, -230); scene.add(sun);
+  lights(scene, { sky: 0xffc8a0, ground: 0x5a3a2a, hemi: 0.95, sun: 0xffd8b0, sunI: 2.0, sunPos: [-8, 14, 10] });
+  const W = new THREE.Group(); scene.add(W);
+  const asphalt = toon(0x2e2e34), line = toon(0xf4f0e6), yellow = toon(0xffc23a), curb = toon(0x9a8f84), steel = toon(0x6a7280), sign = toon(0x1f7a4a), sand = toon(0xd89a5a);
+  put(W, G.box(84, 0.6, 9, 0.05), asphalt, 0, -0.3, 0, { cast: false });
+  for (let x = -40; x <= 40; x += 4) put(W, G.box(2, 0.02, 0.18, 0.005), line, x, 0.01, 0);
+  for (const z of [-3.9, 3.9]) put(W, G.box(84, 0.02, 0.15, 0.005), yellow, 0, 0.012, z);
+  put(W, G.box(84, 0.3, 1.4, 0.05), curb, 0, 0.05, -5.2);
+  put(W, new THREE.PlaneGeometry(700, 400), sand, 0, -0.62, -100, { r: [-Math.PI / 2, 0, 0], recv: false });
+  ROAD_GANTRIES.forEach((x, i) => {
+    for (const dx of [-2.3, 2.3]) put(W, G.box(0.3, 4.0, 0.3, 0.04), steel, x + dx, 1.7, -4.3, { cast: true });
+    put(W, G.box(4.8, 0.3, 2.4, 0.06), steel, x, 2.65, -0.6, { cast: true });                      // the deck you can stand on (low enough for every fighter)
+    put(W, G.box(4.8, 0.12, 2.5, 0.03), toon(0xffc23a), x, 2.46, -0.6);
+    for (const dx of [-2.3, 2.3]) put(W, G.box(0.16, 0.16, 3.6, 0.03), steel, x + dx, 3.55, -2.5);
+    const txt = ['APPLE ST.', 'EXIT NOW', 'NO BRAKES'][i];
+    const boardT = canvasTex(512, 144, (c, w, h) => { c.fillStyle = '#1f7a4a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffffff'; c.lineWidth = 8; c.strokeRect(10, 10, w - 20, h - 20); c.fillStyle = '#ffffff'; c.font = '700 70px "Arial Narrow", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w / 2, h / 2 + 4); });
+    put(W, new THREE.PlaneGeometry(3.6, 1.0), new THREE.MeshBasicMaterial({ map: boardT }), x, 3.55, -2.3);
+    put(W, G.box(3.8, 1.15, 0.08, 0.02), sign, x, 3.55, -2.36);
+  });
+  for (let i = 0; i < 14; i++) { const x = -60 + i * 9.5; put(W, G.cyl(0.08, 0.1, 5, 8), steel, x, 2.5, -6.2); put(W, G.box(1.0, 0.12, 0.3, 0.03), steel, x + 0.4, 5.0, -6.2); put(W, G.sph(0.14, 8, 6), glowMat(0xffe6b0, 2.4), x + 0.8, 4.92, -6.2); }
+  for (let i = 0; i < 12; i++) { const h = rand(10, 30), w = rand(6, 14); put(W, G.box(w, h, 6, 0.1), toon(pick([0x6a4a5a, 0x5a4a6a, 0x7a5a5a])), rand(-120, 120), h / 2 - 0.6, rand(-60, -110), { recv: false }); }
+  return makeStage({
+    id: 'road', name: 'Road Trip', twist: '', scene, music: 'rock', dust: 0x9a8f84, rock: 0x6a6460,
+    blast: { l: -80, r: 80, t: 60, b: -40 }, respawn: { x: 0, y: 8 }, spawns: [[-7, 0, 1], [7, 0, -1], [-2.5, 0, 1], [2.5, 0, -1]], cam: { min: 15, max: 30, y: 1.6 },
+    plats: [{ x0: -42, x1: 42, y: 0, solid: true, bottom: -3 }, ...ROAD_GANTRIES.map(x => ({ x0: x - 2.4, x1: x + 2.4, y: 2.8 }))],
+    thumb: { pos: [0, 4, 26], look: [0, 2, 0] },
+  });
+}
+// move every fighter's pieces into a stage's scene and make it the live arena
+function fighterParts(F) { return [F.rig.root, ...F.ghosts.map(g => g.root), F.trailA.mesh, F.trailB.mesh, F.shieldMesh, F.halo, F.trapMesh, F.stars].filter(Boolean); }
+function enterStage(S) {
+  game.stage = S; game.scene = S.scene; renderPass.scene = S.scene; fx.attach(S.scene);
+  for (const F of game.fighters) for (const o of fighterParts(F)) S.scene.add(o);
+}
+// end the cutscene: back to the arena everyone came from, each fighter where they stood
+function roadReturn(F) {
+  const U = F.U; if (!U || !U.inRoad) return;
+  U.inRoad = false; game.road = null;
+  removeCar(U.car); U.car = null;
+  enterStage(U.home);
+  for (const [T, x, y, face, wasDown] of U.saved) {
+    if (T.out || T.state === 'dead') continue;
+    if (wasDown) { T.x = T.px = U.home.respawn.x; T.y = T.py = U.home.respawn.y; continue; }   // came back to life on the road: send them to the arena's respawn
+    T.x = T.px = x; T.y = T.py = y; T.facing = face;
+    if (!U.hit.has(T)) { T.vx = T.vy = 0; }
+    T.grounded = false;
+  }
+  F.rig.root.visible = true;
+}
+// safety net: a new match or the menu always clears any leftover car or cutscene
+function appleCleanup() { for (const c of [...APPLE_CARS]) removeCar(c); game.road = null; }
+
 // the camera flash: every rival who isn't shielding is blinded (dazed) for 3 seconds
 function appleFlash(F) {
   screenFlash(0.6, 0xffffff); impactFrame(); sfx.zap(); sfx.hit(0.6, 'heavy');
@@ -4168,7 +4233,7 @@ CHARS.apple = {
   feel: ['Heavyweight', 'He is hard to launch and slow in the air, but every punch lands like a truck.'],
   stats: { speed: 2, power: 5, weight: 5, range: 3 },
   trait: { name: 'Pumped', text: 'Very heavy: rivals need a lot more damage on him before they can send him flying.' },
-  ult: { name: 'Road Trip', text: 'He jumps in his sports car and drives a full lap of the stage, running over everyone in the way.' },
+  ult: { name: 'Road Trip', text: 'Everyone is pulled onto his highway. Get up onto a sign bridge before his black car comes through: anyone still on the road gets run over.' },
   powers: [['•', 'YES!', 'Shouts a giant YES that flies across the stage and hurts whoever it hits.'], ['→', 'Flex Rush', 'A shoulder charge with super armour: he shrugs off hits while he barrels forward.'], ['↑', 'Juice Jet', 'Blasts upward on a jet of apple juice.'], ['↓', 'Core Slam', 'Slams the ground and sends a shockwave both ways.'], ['Smash', 'Say Cheese', 'Charge his camera; when it fires, the flash blinds every rival who is not shielding for 3 seconds.']],
   combos: [['Snapshot', 'Say Cheese, then walk up and smash them while they are blinded.'], ['Yes, yes', 'YES! from range, then Flex Rush as they land.'], ['Slam dunk', 'Up attack, then Core Slam as they fall.']],
   moves: {
@@ -4215,38 +4280,47 @@ CHARS.apple = {
     dspec: mv({ dur: 38, tier: 4, plunge: 'down', anim: A([0, 'crouch', 0.7], [8, 'smashD', 0.9]), hits: [h(10, 13, 1.6, 0.3, 0.8, 10, 70, 0.26, 0.42), h(10, 13, -1.6, 0.3, 0.8, 10, 70, 0.26, 0.42, { back: true })], onFrame(F, f) {
       if (f === 10) { game.shake(0.45); sfx.heavyLand ? sfx.heavyLand() : sfx.boom(); fx.dust(F.x, F.y, { n: 14, size: 1.6 }); fx.ring(F.x, F.y + 0.05, { color: F.fxc, flat: true, r0: 0.4, r1: 3.2, life: 18, bright: 1.4 }); }
     } }),
-    // ultimate: a lap of the stage in his sports car
+    // ultimate: everyone is pulled onto a highway; get onto a sign bridge before his car comes through
     ult: mv({ dur: 400, tier: 5, ult: true, hover: true, anim: A([0, 'victory', 0.7]),
-      onStart(F) { F.U = { hit: new Set(), x0: F.x, y0: F.y, dir: F.facing, cx: F.x, lap: 0 }; },
+      onStart(F) { F.U = { hit: new Set(), saved: game.fighters.map(T => [T, T.x, T.y, T.facing, T.out || T.state === 'dead']), home: game.stage, inRoad: false, cx: 0 }; },
       onFrame(F, f) {
-        const U = F.U, st = game.stage, b = st.blast; F.vx = 0; F.vy = 0; F.intan = Math.max(F.intan, 2);
-        if (f === 12) {                                   // hop in
-          F.rig.root.visible = false; U.car = appleCarMesh(F.pal % 2 ? 0x8fd03a : 0xd8231e); U.car.rotation.y = U.dir > 0 ? 0 : Math.PI;
-          game.scene.add(U.car); sfx.boom(); sfx.zap(); fx.dust(F.x, F.y, { n: 12, size: 1.5 }); hud.toast(F, 'BEEP BEEP', 0xffd23a);
+        const U = F.U; F.vx = 0; F.vy = 0; F.intan = Math.max(F.intan, 2);
+        if (f === 2 && game.roadStage) {
+          screenFlash(0.8, 0xffffff); sfx.boom();
+          for (const p of game.projs) p.die(); game.projs = []; for (const it of game.items) it.kill(); game.items = [];
+          U.inRoad = true; game.road = { F, t0: game.frame }; enterStage(game.roadStage); game.roadStage.reset();
+          const xs = [-7, -2.5, 2.5, 7]; let k = 0;
+          for (const T of game.fighters) {
+            if (T === F) { T.x = T.px = 0; T.y = T.py = 0; T.rig.root.visible = false; continue; }
+            if (T.out || T.state === 'dead') continue;
+            T.endMove(); T.leaveLedge(); T.x = T.px = xs[k++ % 4]; T.y = T.py = 0; T.vx = T.vy = T.kx = T.ky = 0; T.grounded = true; if (T.state !== 'trapped') { T.state = 'idle'; T.st = 0; }
+          }
+          U.car = appleCarMesh(F.pal % 2 ? 0x8fd03a : 0xd8231e); U.car.rotation.y = Math.PI; U.cx = 48; U.car.position.set(U.cx, 0, 0); game.roadStage.scene.add(U.car);
+          hud.banner('ROAD TRIP!', 'anim', 1000);
         }
-        if (f > 12 && U.car) {
-          const sp = 0.62;
-          U.cx += U.dir * sp;
-          if (U.lap === 0 && (U.cx > b.r - 1 || U.cx < b.l + 1)) { U.lap = 1; U.cx = U.dir > 0 ? b.l + 1 : b.r - 1; }   // off one side, back in from the other
-          if (U.lap === 1 && Math.abs(U.cx - U.x0) < sp * 1.2) { U.done = true; }
-          U.car.position.set(U.cx, U.y0, 0);
-          for (const w of U.car.userData.wheels) w.rotation.y += 0.5;
-          if (f % 2 === 0) fx.dust(U.cx - U.dir * 1.6, U.y0, { n: 2, dir: -U.dir, size: 1.1 });
-          if (f % 3 === 0) fx.streaks.emit({ x: U.cx - U.dir * 1.8, y: U.y0 + rand(0.4, 1.4), z: rand(-0.4, 0.6), vx: -U.dir * 0.3, vy: 0, life: 9, len: 1.4, w: 0.04, color: 0xffffff, drag: 0.86, bright: 0.8 });
+        if (!U.inRoad) { if (f > 4) F.endMove(); return; }
+        if (f === 34) { hud.banner('GET OFF THE ROAD!', 'small anim', 1500); sfx.zap(); }
+        if (f === 80) { hud.banner('3', 'anim', 500); sfx.count(3); }
+        if (f === 105) { hud.banner('2', 'anim', 500); sfx.count(2); }
+        if (f === 130) { hud.banner('1', 'anim', 500); sfx.count(1); }
+        if (f === 150) { hud.banner('BEEP BEEP', 'small anim', 900); sfx.boom(); }
+        if (f > 150 && U.car) {                                // the car tears through, right to left
+          U.cx -= 1.15; U.car.position.set(U.cx, 0, 0);
+          for (const w of U.car.userData.wheels) w.rotation.y += 0.6;
+          if (f % 2 === 0) fx.dust(U.cx + 2, 0, { n: 3, dir: 1, size: 1.3 });
+          if (f % 2 === 0) fx.streaks.emit({ x: U.cx + 2.2, y: rand(0.4, 1.6), z: rand(-0.6, 0.6), vx: 0.4, vy: 0, life: 9, len: 1.8, w: 0.05, color: 0xffffff, drag: 0.86, bright: 0.9 });
           for (const T of game.fighters) {
             if (T === F || T.team === F.team || !T.alive || T.out || T.state === 'dead' || U.hit.has(T)) continue;
-            if (Math.abs(T.x - U.cx) < 1.9 && T.y > U.y0 - 0.8 && T.y < U.y0 + 1.9) {
-              U.hit.add(T); F.directHit(T, { dmg: 22, ang: 38, bkb: 0.5, kbg: 0.72, type: 'heavy' }, U.cx - U.dir * 2);
-              fx.ring(T.x, T.y + 1, { color: 0xffffff, r0: 0.3, r1: 2.6, life: 14, bright: 1.6 }); game.shake(0.6); sfx.boom();
+            if (Math.abs(T.x - U.cx) < 2.0 && T.y < 2.3) {         // still on the road: run over
+              U.hit.add(T); F.directHit(T, { dmg: 24, ang: 38, bkb: 0.55, kbg: 0.75, type: 'heavy' }, U.cx + 3);
+              fx.ring(T.x, T.y + 1, { color: 0xffffff, r0: 0.3, r1: 2.8, life: 14, bright: 1.6 }); game.shake(0.7); sfx.boom();
             }
           }
         }
-        if (U.done || f >= 300) F.endMove();
+        if (f === 236) { screenFlash(0.7, 0xffffff); roadReturn(F); }
+        if (f >= 240) F.endMove();
       },
-      onEnd(F) {
-        const U = F.U; if (U && U.car) { game.scene.remove(U.car); fx.dust(U.cx, U.y0, { n: 14, size: 1.6 }); }
-        F.rig.root.visible = true; F.U = null;
-      } }),
+      onEnd(F) { if (F.U) { roadReturn(F); removeCar(F.U.car); } F.rig.root.visible = true; F.U = null; } }),
   }
 };
 ORDER.push('apple');
@@ -7205,6 +7279,14 @@ class AI {
     const dirKey = s => s > 0 ? 'right' : 'left';
     for (let i = this.holds.length - 1; i >= 0; i--) { const h = this.holds[i]; o[h.k] = true; if (--h.t <= 0) this.holds.splice(i, 1); }
     const st = game.stage, main = st.span;
+    if (game.road && game.road.F !== F && F.state !== 'respawn' && game.frame - game.road.t0 > L.react * 3) {
+      if (F.y > 2.5 && F.grounded) return;                   // safe on a bridge
+      const gx = ROAD_GANTRIES.reduce((a, b) => Math.abs(b - F.x) < Math.abs(a - F.x) ? b : a), dx = gx - F.x;
+      if (Math.abs(dx) > 0.5) o[dirKey(dx)] = true;
+      if (F.grounded && Math.abs(dx) < 2.6 && !this.holds.some(h => h.k === 'jump')) { tap('jump'); this.hold('jump', 10); }   // a full jump, not a hop
+      else if (!F.grounded && F.vy < 0.02 && F.y < 2.9 && F.jumpsLeft > 0) tap('jump');
+      return;
+    }
     switch (F.state) {
       case 'respawn': if (++this.rt > this.respDelay) { o.down = true; this.rt = 0; } return;
       case 'trapped': case 'grabbed': case 'dizzy': if (game.frame % (L.react > 20 ? 6 : 3) === 0) tap(pick(['attack', 'left', 'right', 'jump'])); return;
@@ -7371,7 +7453,7 @@ const game = {
 
 // ---------- match setup ----------
 function startMatch(cfg) {
-  game.cfg = cfg;
+  game.cfg = cfg; appleCleanup();
   hideScreens(); $('#hud').classList.remove('hidden'); if (isTouch && !cfg.spectate) $('#touch').classList.remove('hidden'); else $('#touch').classList.add('hidden');
   $('#specTag').classList.toggle('hidden', !cfg.spectate);
   $('#roundTag').classList.toggle('hidden', !cfg.tourney);
@@ -8791,6 +8873,7 @@ function showScreen(name) {
 function focusFirst(name) { setTimeout(() => { const b = (name === 'select' && $('#roster .rcard[aria-pressed="true"]')) || $('#' + name + ' .btn, #' + name + ' button'); if (b && !isTouch) b.focus({ preventScroll: true }); }, 30); }
 function closeOverlay(name) { $('#' + name).classList.remove('show'); menu.screen2 = null; }
 function toMenu(screen) {
+  appleCleanup();
   if (game.clash) endClash(); $('#trainPanel').classList.add('hidden');
   letterbox(false); game.mode = 'menu'; game.paused = false; $('#hud').classList.add('hidden'); $('#touch').classList.add('hidden'); $('#banner').innerHTML = ''; $('#cine').classList.add('hidden');
   $('#fxlayer').innerHTML = ''; fx.clear(); fx.attach(show.scene); post.darkT = 0; finalPass.uniforms.uTint.value.setRGB(1, 1, 1);
@@ -9149,6 +9232,7 @@ async function boot() {
     let i = 0;
     setLoad(0.08, 'Loading models'); await loadModels();
     for (const id of STAGE_ORDER) { game.stages[id] = STAGE_BUILDERS[id](); setLoad(0.1 + (++i) * 0.05); await wait(0); }
+    game.roadStage = buildRoad();             // Apple's Road Trip highway
     setLoad(0.52, 'Forging fighters'); await makePortraits();
     setLoad(0.84, 'Painting arenas'); await makeThumbs();
     renderer.setClearColor(0x000000, 0); resize();
@@ -9156,6 +9240,7 @@ async function boot() {
     setupUI(); setupTouch();
     // warm up shaders for every arena so the first match starts smoothly
     for (const id of STAGE_ORDER) { renderer.compile(game.stages[id].scene, camera); }
+    renderer.compile(game.roadStage.scene, camera);
     setLoad(1, 'Ready'); await wait(200);
     $('#loading').classList.remove('show'); showScreen('title'); musicPlay('menu');
     requestAnimationFrame(t => { lastT = t; loop(t); });
