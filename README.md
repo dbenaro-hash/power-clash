@@ -2,7 +2,13 @@
 
 A 2.5D platform fighter for up to four players, playable in the browser. Thirteen fighters, nine arenas, a tournament mode and a training room.
 
-**Play:** open the GitHub Pages link for this repository. It needs an internet connection the first time, because the 3D engine (three.js) and fonts load from a CDN.
+## Play
+
+- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 69 MB the first time; needs a keyboard or gamepad)
+- **New version, for Windows:** [download the latest release](https://github.com/dbenaro-hash/power-clash/releases/latest)
+- **Touch version, for phones:** https://dbenaro-hash.github.io/power-clash/
+
+The new browser and Windows versions can join each other's online rooms with a 6-character code. They can't join rooms from the touch version. The sections below describe the touch version.
 
 ## Online play
 
@@ -30,4 +36,6 @@ All music is CC0 (public domain), from OpenGameArt:
 
 The announcer lines come from Kenney's "Voiceover Pack: Fighter" (CC0).
 
-3D rendering is done with [three.js](https://threejs.org) (MIT license).
+The new version is made with Unity and uses the fonts Anton and Roboto. Their licences are in `play/TemplateData`.
+
+In the touch version, 3D rendering is done with [three.js](https://threejs.org) (MIT license).

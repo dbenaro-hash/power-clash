@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Clash</title>
+<meta name="description" content="A platform fighter for up to four players, online or on one keyboard. Play it in your browser.">
+<meta property="og:title" content="Power Clash">
+<meta property="og:description" content="Fourteen fighters, ten arenas, up to four players online. No download.">
+<meta property="og:image" content="TemplateData/fight.jpg">
+<meta name="theme-color" content="#0d0b1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0b1e'/%3E%3Cpath d='M19 3 6 18h8l-3 11 15-17h-9z' fill='%23ffc93a'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Anton;src:url(TemplateData/Anton.ttf);font-display:block}
+:root{--ink:#0d0b1e;--paper:#fff7e6;--gold:#ffc93a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:500 18px/1.5 Bahnschrift,"Segoe UI",Roboto,system-ui,sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,5vmin,72px);background:var(--ink) url(TemplateData/fight.jpg) 50% 30%/cover;transition:opacity .35s ease-out}
+#load.gone{opacity:0;pointer-events:none}
+h1{font:italic 400 clamp(64px,19vmin,230px)/.98 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;filter:drop-shadow(.03em .05em 0 var(--ink))}
+h1 span{display:block}h1 span+span{color:var(--gold);padding-left:.22em}
+#foot{background:var(--ink);padding:22px 28px 24px;width:min(680px,100%)}
+#say{font-size:22px}
+#bar{height:14px;background:#3a3560;transform:skewX(-12deg);margin:10px 4px 14px;overflow:hidden}
+#fill{height:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s ease-out}
+a{color:var(--gold)}a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#load,#fill{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1" aria-label="Power Clash game"></canvas>
+<main id="load">
+  <h1><span>Power</span><span>Clash</span></h1>
+  <div id="foot">
+    <p id="say" role="status">Loading the game</p>
+    <div id="bar"><div id="fill"></div></div>
+    <p id="tip">Move with W A S D, jump with Space, attack with J, special with K. Gamepads work too.</p>
+  </div>
+</main>
+<script>
+// Keeps an online match alive when the tab is hidden or covered: browsers slow or stop drawing then, which would freeze the fight for everyone else.
+(function () {
+  var raf = window.requestAnimationFrame.bind(window), cbs = new Map(), n = 0, armed = false, w = null, drawn = 0;
+  function run() { var t = performance.now(), l = cbs; cbs = new Map(); l.forEach(function (f) { try { f(t); } catch (e) { setTimeout(function () { throw e; }); } }); }
+  function arm() { if (!armed) { armed = true; raf(function () { armed = false; drawn = performance.now(); run(); }); } }
+  window.requestAnimationFrame = function (f) { var id = ++n; cbs.set(id, f); arm(); return id; };
+  window.cancelAnimationFrame = function (id) { cbs.delete(id); };
+    window.pcOnline = function (on) { if (on && !w) { try { w = new Worker(URL.createObjectURL(new Blob(['var t;onmessage=function(e){clearInterval(t);if(e.data)t=setInterval(function(){postMessage(0)},16)}']))); w.onmessage = function () { if (performance.now() - drawn > 60) run(); }; } catch (e) { } } if (w) w.postMessage(on ? 1 : 0); };
+})();
+// Leave browser shortcuts (copy, paste, reload, full screen) to the browser.
+window.addEventListener('keydown', function (e) { if (((e.ctrlKey || e.metaKey) && e.key != 'Control') || /^F\d+$/.test(e.key)) e.stopImmediatePropagation(); }, true);
+
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, say = $('say'), game = $('game'), load = $('load');
+  function stop(html) { say.innerHTML = html; $('bar').remove(); $('tip').remove(); }
+  function start() {
+    if (!document.createElement('canvas').getContext('webgl2')) return stop('This browser can’t run the game. Update it, or try Chrome, Edge or Firefox on a computer.');
+    var s = document.createElement('script'); s.src = 'Build/0c12d7c8ab4152a613ee9d09a8dcf511.loader.js';
+    s.onerror = function () { stop('The game didn’t download. Check your connection and reload the page.'); };
+    s.onload = function () {
+      createUnityInstance(game, {
+        dataUrl: 'Build/ea2190f41e2cae2ccd5f48c7242f0382.data.unityweb', frameworkUrl: 'Build/5960ff8daa364d7970040813be08cb13.framework.js.unityweb', codeUrl: 'Build/ef59a917405bf17fb1998f07a41bd956.wasm.unityweb',
+        streamingAssetsUrl: 'StreamingAssets', arguments: location.hostname == 'localhost' ? (new URLSearchParams(location.search).get('args') || '').split(' ').filter(Boolean) : [], companyName: 'Power Clash', productName: 'Power Clash', productVersion: '0.1.0',
+        showBanner: function (m, t) { console.log(t + ': ' + m); }
+      }, function (p) { $('fill').style.transform = 'scaleX(' + p + ')'; say.textContent = p < .9 ? 'Loading the game, ' + Math.round(p / .9 * 100) + '%' : 'Getting the arena ready'; })
+      .then(function (u) { window.pcGame = u; })
+      .catch(function (e) { console.error(e); stop('Something went wrong while starting the game. Reload the page to try again.'); });
+    };
+    document.body.appendChild(s);
+  }
+  window.pcReady = function () { load.classList.add('gone'); setTimeout(function () { load.remove(); }, 400); game.focus(); };
+  if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) { stop('This version needs a keyboard or a gamepad. On a phone, play the <a href="https://dbenaro-hash.github.io/power-clash/">touch version</a>. <br><a href="#" id="anyway">Start it here anyway</a>'); $('anyway').onclick = function (e) { e.preventDefault(); say.textContent = 'Loading the game'; $('foot').insertAdjacentHTML('beforeend', '<div id="bar"><div id="fill"></div></div><p id="tip"></p>'); start(); }; }
+  else start();
+})();
+</script>
+</body>
+</html>
