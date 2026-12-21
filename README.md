@@ -4,7 +4,7 @@ A 2.5D platform fighter for up to four players, playable in the browser. Thirtee
 
 ## Play
 
-- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 85 MB the first time; needs a keyboard or gamepad)
+- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 79 MB the first time; needs a keyboard or gamepad)
 - **New version, for Windows:** [download the latest release](https://github.com/dbenaro-hash/power-clash/releases/latest)
 - **Touch version, for phones:** https://dbenaro-hash.github.io/power-clash/
 
@@ -20,9 +20,20 @@ Keyboard, touch and game controllers all work. Open **Moves & controls** on the 
 
 ## Credits
 
-In the new version, the title, arena, winning and losing music was made with AI.
+### Music in the new version
 
-The music in the touch version, and the transformation and final-two themes in the new version, is CC0 (public domain), from OpenGameArt:
+The title, arena, winning and losing music was made with AI. It uses instrument sounds from [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) by Mattias Westlund, continued by Peter Eastman, under the [Creative Commons Sampling Plus 1.0](https://creativecommons.org/licenses/sampling+/1.0/) licence.
+
+The other four tracks are CC0 (public domain), from OpenGameArt:
+
+- Life Turns to History by The Oracle (Kai's transformation)
+- Devoted Guard by vitalezzz (Ren's transformation)
+- Epic Endgame Cinematic by cynicmusic (Vex's transformation)
+- JRPG Epic Rock Battle Theme #1 by HydroGene (final two players)
+
+### Music in the touch version
+
+All CC0 (public domain), from OpenGameArt:
 
 - It Takes A Hero by Zane Little Music
 - The Arplands by LordZintick
@@ -35,6 +46,8 @@ The music in the touch version, and the transformation and final-two themes in t
 - Life Turns to History by The Oracle
 - Devoted Guard and Curse of the Moon by vitalezzz
 - Ending Scene by nene
+
+### Everything else
 
 The announcer lines come from Kenney's "Voiceover Pack: Fighter" (CC0).
 
