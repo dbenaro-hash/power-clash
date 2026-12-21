@@ -4,7 +4,7 @@ A 2.5D platform fighter for up to four players, playable in the browser. Thirtee
 
 ## Play
 
-- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 72 MB the first time; needs a keyboard or gamepad)
+- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 77 MB the first time; needs a keyboard or gamepad)
 - **New version, for Windows:** [download the latest release](https://github.com/dbenaro-hash/power-clash/releases/latest)
 - **Touch version, for phones:** https://dbenaro-hash.github.io/power-clash/
 
