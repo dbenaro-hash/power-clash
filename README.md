@@ -4,7 +4,7 @@ A 2.5D platform fighter for up to four players, playable in the browser. Thirtee
 
 ## Play
 
-- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 77 MB the first time; needs a keyboard or gamepad)
+- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 85 MB the first time; needs a keyboard or gamepad)
 - **New version, for Windows:** [download the latest release](https://github.com/dbenaro-hash/power-clash/releases/latest)
 - **Touch version, for phones:** https://dbenaro-hash.github.io/power-clash/
 
@@ -20,7 +20,9 @@ Keyboard, touch and game controllers all work. Open **Moves & controls** on the 
 
 ## Credits
 
-All music is CC0 (public domain), from OpenGameArt:
+In the new version, the title, arena, winning and losing music was made with AI.
+
+The music in the touch version, and the transformation and final-two themes in the new version, is CC0 (public domain), from OpenGameArt:
 
 - It Takes A Hero by Zane Little Music
 - The Arplands by LordZintick
