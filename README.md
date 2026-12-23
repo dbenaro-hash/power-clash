@@ -1,10 +1,10 @@
 ﻿# Power Clash
 
-A 2.5D platform fighter for up to four players, playable in the browser. Thirteen fighters, nine arenas, a tournament mode and a training room.
+A 2.5D platform fighter for up to four players, playable in the browser. The new version has 21 fighters, 17 arenas, a tournament mode and a training room.
 
 ## Play
 
-- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 79 MB the first time; needs a keyboard or gamepad)
+- **New version, in a computer browser:** https://dbenaro-hash.github.io/power-clash/play/ (about 80 MB the first time; needs a keyboard or gamepad)
 - **New version, for Windows:** [download the latest release](https://github.com/dbenaro-hash/power-clash/releases/latest)
 - **Touch version, for phones:** https://dbenaro-hash.github.io/power-clash/
 
@@ -49,7 +49,7 @@ All CC0 (public domain), from OpenGameArt:
 
 ### Everything else
 
-The announcer lines come from Kenney's "Voiceover Pack: Fighter" (CC0).
+The announcer lines come from Kenney's "Voiceover Pack: Fighter" (CC0). The arena background sounds and footsteps in the new version were made for this game.
 
 The new version is made with Unity and uses the fonts Anton and Roboto. Their licences are in `play/TemplateData`.
 
