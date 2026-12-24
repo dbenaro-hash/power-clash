@@ -56,11 +56,11 @@ window.addEventListener('keydown', function (e) { if (((e.ctrlKey || e.metaKey) 
   function stop(html) { say.innerHTML = html; $('bar').remove(); $('tip').remove(); }
   function start() {
     if (!document.createElement('canvas').getContext('webgl2')) return stop('This browser can’t run the game. Update it, or try Chrome, Edge or Firefox on a computer.');
-    var s = document.createElement('script'); s.src = 'Build/0254b2dbb25cc28c4283c96ad0b919e3.loader.js';
+    var s = document.createElement('script'); s.src = 'Build/10b2553e35e25e94afa8816a51106e76.loader.js';
     s.onerror = function () { stop('The game didn’t download. Check your connection and reload the page.'); };
     s.onload = function () {
       createUnityInstance(game, {
-        dataUrl: 'Build/7f74362c2d50656c0539bc32db7da0b6.data.unityweb', frameworkUrl: 'Build/5960ff8daa364d7970040813be08cb13.framework.js.unityweb', codeUrl: 'Build/5ebb0e4a71d057184e8cacb45a58775e.wasm.unityweb',
+        dataUrl: 'Build/e8e4f54ecb2d50eba105caec6870eb5b.data.unityweb', frameworkUrl: 'Build/5960ff8daa364d7970040813be08cb13.framework.js.unityweb', codeUrl: 'Build/e493a852bc5c2fb619fe8afc86fe6c21.wasm.unityweb',
         streamingAssetsUrl: 'StreamingAssets', arguments: location.hostname == 'localhost' ? (new URLSearchParams(location.search).get('args') || '').split(' ').filter(Boolean) : [], companyName: 'Power Clash', productName: 'Power Clash', productVersion: '0.1.0',
         showBanner: function (m, t) { console.log(t + ': ' + m); }
       }, function (p) { $('fill').style.transform = 'scaleX(' + p + ')'; say.textContent = p < .9 ? 'Loading the game, ' + Math.round(p / .9 * 100) + '%' : 'Getting the arena ready'; })
