@@ -49,7 +49,7 @@ All CC0 (public domain), from OpenGameArt:
 
 ### Everything else
 
-The announcer lines come from Kenney's "Voiceover Pack: Fighter" (CC0). The arena background sounds and footsteps in the new version were made for this game.
+The announcer in the new version was made with [ElevenLabs](https://elevenlabs.io), using an AI voice called Atlas. The announcer lines in the touch version come from Kenney's "Voiceover Pack: Fighter" (CC0). The arena background sounds and footsteps in the new version were made for this game.
 
 The new version is made with Unity and uses the fonts Anton and Roboto. Their licences are in `play/TemplateData`.
 
